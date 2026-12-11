@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F4FD8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon commerce</title>
+<style>
+:root{color-scheme:light dark;--bg:#F4F7FB;--ink:#14213D;--mut:#5B6577;--card:#fff;--line:#D9E0EC;--accent:#1F4FD8;--on:#fff;--due:#C2321F;--ok:#1E7A4F;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--ink:#E7ECF6;--mut:#9AA6BD;--card:#172038;--line:#2A3556;--accent:#6C93FF;--on:#0F1626;--due:#FF8A78;--ok:#5FD39A}}
+:root[data-theme="dark"]{--bg:#0F1626;--ink:#E7ECF6;--mut:#9AA6BD;--card:#172038;--line:#2A3556;--accent:#6C93FF;--on:#0F1626;--due:#FF8A78;--ok:#5FD39A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.hd select{width:auto;max-width:48%}h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:-.01em}[dir="rtl"] .stats div{border-left:0;border-right:1px solid var(--line)}[dir="rtl"] .stats div:first-child{border-right:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.stats div{padding:10px 12px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:1.05rem;line-height:1.2}
+.stats span{font-size:.78rem;color:var(--mut)}
+.stats .d b{color:var(--due)}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:14px}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 12px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+nav button[aria-current="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+form{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.main,form>button{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:11px 14px;font-weight:600;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem}
+button.ghost.arm{border-color:var(--due);color:var(--due)}
+button.go{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.top small,li small{color:var(--mut);display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.due{color:var(--due);font-weight:700;white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}
+.tag{font-size:.78rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.late{border-color:var(--due);color:var(--due)}
+.tag.done{border-color:var(--ok);color:var(--ok)}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay input{flex:1;min-width:110px}.pay select{width:auto}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--mut)}
+a{color:var(--accent);font-weight:600;font-size:.9rem}
+.note{font-size:.8rem;color:var(--mut);margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="hd"><h1>Mon commerce</h1><select id="lang" aria-label="Langue"></select></div>
+<div class="stats" id="stats"></div>
+<nav id="tabs" aria-label="Sections"></nav>
+<section id="view"></section>
+<p class="note">Les données restent enregistrées dans ce navigateur, sur cet appareil.</p>
+</main>
+<script>
+const KEY="mon-commerce-v1";
+let S={clients:[],orders:[],subs:[],pays:[],wd:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>new Intl.NumberFormat(LOC[lang]||"fr-FR").format(Math.round(n))+" FCFA";
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const cname=id=>(S.clients.find(c=>c.id===id)||{name:"Client supprimé"}).name;
+const owed=id=>S.orders.filter(o=>o.cid===id).reduce((a,o)=>a+o.amount-o.paid,0);
+const TABS=[["clients","Clients"],["commandes","Commandes"],["abonnements","Abonnements"],["dettes","Dettes"],["caisse","Caisse"]];
+const METHODS=["Orange Money","MTN MoMo","Espèces","Virement","Autre"];
+const methodSel=()=>`<select name="method" aria-label="Mode de paiement">${METHODS.map(m=>`<option value="${m}">${m}</option>`).join("")}</select>`;
+let tab=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"clients";
+const empty=t=>`<div class="empty">${t}</div>`;
+const del=(k,id)=>`<button class="ghost" data-act="del" data-k="${k}" data-id="${id}">Supprimer</button>`;
+const clientSel=()=>`<select name="cid" required>${S.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>`;
+const needClient=()=>empty("Ajoute d’abord un client dans l’onglet Clients.");
+
+function vClients(){
+  return `<form data-f="client"><input name="name" placeholder="Nom du client" required><input name="phone" placeholder="Téléphone avec indicatif (ex. 237650000000)" inputmode="tel"><button>Ajouter le client</button></form>${S.clients.length?`<input id="q" type="search" style="margin-bottom:12px" placeholder="Rechercher un client" value="${esc(q)}" aria-label="Rechercher un client">`:""}`+
+  (S.clients.length?`<ul>${S.clients.filter(c=>(c.name+" "+(c.phone||"")).toLowerCase().includes(q)).map(c=>{const d=owed(c.id);return `<li><div class="top"><div><b>${esc(c.name)}</b><small>${esc(c.phone||"Pas de téléphone")}</small></div>${d>0?`<span class="due">${fmt(d)}</span>`:`<span class="ok">À jour</span>`}</div><div class="acts">${del("client",c.id)}</div></li>`}).join("")}</ul>`:empty("Aucun client pour l’instant. Ajoute le premier ci-dessus."));
+}
+function vOrders(){
+  if(!S.clients.length)return needClient();
+  const list=[...S.orders].sort((a,b)=>b.t-a.t);
+  return `<form data-f="order">${clientSel()}<input name="item" placeholder="Article ou service" required><div class="g2"><input name="amount" type="number" min="0" step="any" placeholder="Montant" required><input name="paid" type="number" min="0" step="any" placeholder="Déjà payé"></div>${methodSel()}<button>Enregistrer la commande</button></form>`+
+  (list.length?`<ul>${list.map(o=>{const r=o.amount-o.paid;return `<li><div class="top"><div><b>${esc(cname(o.cid))}</b><small>${esc(o.item)} · ${esc(o.date)}</small></div><span class="tag ${o.status==="livree"?"done":""}">${o.status==="livree"?"Livrée":"À livrer"}</span></div><div>${fmt(o.amount)} · ${r>0?`<span class="due">reste ${fmt(r)}</span>`:`<span class="ok">payée</span>`}</div><div class="acts">${o.status!=="livree"?`<button class="go" data-act="deliver" data-id="${o.id}">Marquer livrée</button>`:""}${del("order",o.id)}</div></li>`}).join("")}</ul>`:empty("Aucune commande. Enregistre la première ci-dessus."));
+}
+function vSubs(){
+  if(!S.clients.length)return needClient();
+  const list=[...S.subs].sort((a,b)=>a.next.localeCompare(b.next));
+  return `<form data-f="sub">${clientSel()}<input name="name" value="Abonnement mensuel" placeholder="Nom de l’abonnement" required><div class="g2"><input name="price" type="number" min="0" step="any" value="15000" placeholder="Prix" required><select name="freq"><option value="mois">Chaque mois</option><option value="semaine">Chaque semaine</option></select></div><input name="next" type="date" value="${today()}" required><button>Ajouter l’abonnement</button></form>`+
+  (list.length?`<ul>${list.map(s=>{const late=s.next<=today();return `<li><div class="top"><div><b>${esc(cname(s.cid))}</b><small>${esc(s.name)} · ${fmt(s.price)} par ${s.freq}</small></div><span class="tag ${late?"late":""}">${late?"À renouveler":"Prochain : "+esc(s.next)}</span></div><div class="acts"><button class="go" data-act="renew" data-id="${s.id}">Renouveler et facturer</button>${del("sub",s.id)}</div></li>`}).join("")}</ul>`:empty("Aucun abonnement. Ajoute le premier ci-dessus."));
+}
+function vDebts(){
+  const rows=S.clients.map(c=>({c,d:owed(c.id)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
+  return rows.length?`<ul>${rows.map(({c,d})=>{const od=S.orders.filter(o=>o.cid===c.id&&o.amount>o.paid).map(o=>o.date).sort()[0];const age=od?Math.max(0,Math.floor((Date.now()-new Date(od+"T00:00:00"))/864e5)):0;const ph=(c.phone||"").replace(/\D/g,"");const msg=encodeURIComponent(tr(P[60]).replace("{n}",c.name).replace("{a}",fmt(d)));return `<li data-cid="${c.id}"><div class="top"><div><b>${esc(c.name)}</b><small>${esc(c.phone||"Pas de téléphone")}</small>${age>7?`<small class="due">Dette depuis ${age} jours</small>`:""}</div><span class="due">${fmt(d)}</span></div><div class="pay"><input type="number" min="0" step="any" placeholder="Montant reçu" aria-label="Montant reçu de ${esc(c.name)}">${methodSel()}<button class="go" data-act="pay" data-id="${c.id}">Encaisser</button></div>${ph?`<a href="https://wa.me/${ph}?text=${msg}" target="_blank" rel="noopener">Envoyer un rappel WhatsApp</a>`:""}</li>`}).join("")}</ul>`:empty("Aucune dette en cours. Les restes à payer des commandes apparaissent ici.");
+}
+function vCash(){
+  const m=today().slice(0,7);
+  const month=S.pays.filter(p=>p.date.slice(0,7)===m);
+  const by=METHODS.map(x=>({x,s:month.filter(p=>p.method===x).reduce((a,p)=>a+p.amt,0)}));
+  const tot=by.reduce((a,r)=>a+r.s,0);
+  const monthly=S.subs.filter(s=>s.freq==="mois");
+  const exp=monthly.reduce((a,s)=>a+s.price,0);
+  const rec=[...S.pays].sort((a,b)=>b.t-a.t).slice(0,15);
+  const omLeft=S.pays.filter(p=>p.method==="Orange Money").reduce((a,p)=>a+p.amt,0)-S.wd.reduce((a,w)=>a+w.amt,0);
+  return `<ul><li><div class="top"><div><b>Reçu ce mois-ci</b><small>Tous modes de paiement</small></div><span class="ok">${fmt(tot)}</span></div><div class="top"><div><b>Abonnements mensuels attendus</b><small>${monthly.length} abonnement${monthly.length>1?"s":""}</small></div><b>${fmt(exp)}</b></div></li><li><b>Par mode de paiement</b>${by.map(r=>`<div class="top"><span>${r.x}${r.x==="Orange Money"?" (à retirer par OM)":""}</span><b>${fmt(r.s)}</b></div>`).join("")}</li></ul><div class="top" style="margin:14px 0 8px"><b>Reste à retirer par OM</b><span class="ok">${fmt(omLeft)}</span></div><form data-f="wd"><input name="amt" type="number" min="0" step="any" placeholder="Montant retiré" required><button>Enregistrer le retrait</button></form><h2 style="font-size:1rem;margin:18px 0 8px">Derniers paiements</h2>`+
+  (rec.length?`<ul>${rec.map(p=>`<li><div class="top"><div><b>${esc(cname(p.cid))}</b><small>${esc(p.method)} · ${esc(p.date)}</small></div><span class="ok">${fmt(p.amt)}</span></div>${receipt(p)}</li>`).join("")}</ul>`:empty("Aucun paiement enregistré. Utilise « Encaisser » dans l’onglet Dettes."));
+}
+const V={clients:vClients,commandes:vOrders,abonnements:vSubs,dettes:vDebts,caisse:vCash};
+
+const LK='mon-commerce-lang',LOC={fr:'fr-FR',en:'en-US',ar:'ar-u-nu-latn',es:'es-ES',pt:'pt-PT',de:'de-DE',sw:'sw-KE',zh:'zh-CN'};
+const NAMES=[['fr','Français'],['en','English'],['ar','العربية'],['es','Español'],['pt','Português'],['de','Deutsch'],['sw','Kiswahili'],['zh','中文']];
+let lang='fr';
+try{const s=localStorage.getItem(LK)||(navigator.language||'fr').slice(0,2);if(LOC[s])lang=s}catch(e){}
+const P=['Mon commerce','À encaisser','À livrer','À renouveler','Clients','Commandes','Abonnements','Dettes','Caisse','Les données restent enregistrées dans ce navigateur, sur cet appareil.','Nom du client','Téléphone avec indicatif (ex. 237650000000)','Ajouter le client','Pas de téléphone','À jour','Aucun client pour l’instant. Ajoute le premier ci-dessus.','Supprimer','Confirmer ?','Ajoute d’abord un client dans l’onglet Clients.','Article ou service','Montant','Déjà payé','Enregistrer la commande','Livrée','reste ','payée','Marquer livrée','Aucune commande. Enregistre la première ci-dessus.','Abonnement mensuel','Nom de l’abonnement','Prix','Chaque mois','Chaque semaine','Ajouter l’abonnement','Prochain : ','par mois','par semaine','Renouveler et facturer','Aucun abonnement. Ajoute le premier ci-dessus.','Montant reçu','Encaisser','Envoyer un rappel WhatsApp','Aucune dette en cours. Les restes à payer des commandes apparaissent ici.','Reçu ce mois-ci','Tous modes de paiement','Abonnements mensuels attendus','Par mode de paiement',' (à retirer par OM)','Derniers paiements','Aucun paiement enregistré. Utilise « Encaisser » dans l’onglet Dettes.','Espèces','Virement','Autre','Mode de paiement',' abonnements',' abonnement','Client supprimé','Langue','Sections','Montant reçu de ','Bonjour {n}, petit rappel : il vous reste {a} à régler. Merci !'];
+const L={
+en:['My shop','To collect','To deliver','To renew','Clients','Orders','Subscriptions','Debts','Till','Data is saved in this browser, on this device.','Client name','Phone with country code (e.g. 237650000000)','Add client','No phone','Paid up','No clients yet. Add the first one above.','Delete','Confirm?','Add a client first in the Clients tab.','Item or service','Amount','Already paid','Save order','Delivered','remaining ','paid','Mark delivered','No orders. Save the first one above.','Monthly subscription','Subscription name','Price','Every month','Every week','Add subscription','Next: ','per month','per week','Renew and invoice','No subscriptions. Add the first one above.','Amount received','Collect','Send a WhatsApp reminder','No debts. Unpaid balances from orders appear here.','Received this month','All payment methods','Expected monthly subscriptions','By payment method',' (withdraw via OM)','Latest payments','No payments recorded. Use “Collect” in the Debts tab.','Cash','Bank transfer','Other','Payment method',' subscriptions',' subscription','Deleted client','Language','Sections','Amount received from ','Hello {n}, a reminder: you still owe {a}. Thank you!'],
+es:['Mi negocio','Por cobrar','Por entregar','Por renovar','Clientes','Pedidos','Suscripciones','Deudas','Caja','Los datos se guardan en este navegador, en este dispositivo.','Nombre del cliente','Teléfono con prefijo (ej. 237650000000)','Añadir cliente','Sin teléfono','Al día','Aún no hay clientes. Añade el primero arriba.','Eliminar','¿Confirmar?','Primero añade un cliente en la pestaña Clientes.','Artículo o servicio','Importe','Ya pagado','Guardar pedido','Entregado','falta ','pagado','Marcar entregado','No hay pedidos. Guarda el primero arriba.','Suscripción mensual','Nombre de la suscripción','Precio','Cada mes','Cada semana','Añadir suscripción','Próximo: ','por mes','por semana','Renovar y facturar','No hay suscripciones. Añade la primera arriba.','Importe recibido','Cobrar','Enviar recordatorio por WhatsApp','No hay deudas. Los saldos pendientes de los pedidos aparecen aquí.','Recibido este mes','Todos los métodos de pago','Suscripciones mensuales esperadas','Por método de pago',' (retirar por OM)','Últimos pagos','No hay pagos registrados. Usa «Cobrar» en la pestaña Deudas.','Efectivo','Transferencia','Otro','Método de pago',' suscripciones',' suscripción','Cliente eliminado','Idioma','Secciones','Importe recibido de ','Hola {n}, un recordatorio: aún debes {a}. ¡Gracias!'],
+pt:['Meu comércio','A receber','A entregar','A renovar','Clientes','Pedidos','Assinaturas','Dívidas','Caixa','Os dados ficam guardados neste navegador, neste aparelho.','Nome do cliente','Telefone com indicativo (ex. 237650000000)','Adicionar cliente','Sem telefone','Em dia','Ainda não há clientes. Adicione o primeiro acima.','Apagar','Confirmar?','Primeiro adicione um cliente na aba Clientes.','Artigo ou serviço','Valor','Já pago','Guardar pedido','Entregue','falta ','pago','Marcar entregue','Nenhum pedido. Guarde o primeiro acima.','Assinatura mensal','Nome da assinatura','Preço','Todo mês','Toda semana','Adicionar assinatura','Próximo: ','por mês','por semana','Renovar e faturar','Nenhuma assinatura. Adicione a primeira acima.','Valor recebido','Receber','Enviar lembrete por WhatsApp','Nenhuma dívida. Os saldos em aberto dos pedidos aparecem aqui.','Recebido este mês','Todos os meios de pagamento','Assinaturas mensais esperadas','Por meio de pagamento',' (levantar por OM)','Últimos pagamentos','Nenhum pagamento registado. Use «Receber» na aba Dívidas.','Dinheiro','Transferência','Outro','Meio de pagamento',' assinaturas',' assinatura','Cliente apagado','Idioma','Secções','Valor recebido de ','Olá {n}, um lembrete: ainda deve {a}. Obrigado!'],
+de:['Mein Geschäft','Einzuziehen','Zu liefern','Zu verlängern','Kunden','Bestellungen','Abos','Schulden','Kasse','Die Daten werden in diesem Browser auf diesem Gerät gespeichert.','Name des Kunden','Telefon mit Vorwahl (z. B. 237650000000)','Kunde hinzufügen','Kein Telefon','Beglichen','Noch keine Kunden. Füge oben den ersten hinzu.','Löschen','Bestätigen?','Füge zuerst im Reiter Kunden einen Kunden hinzu.','Artikel oder Leistung','Betrag','Schon bezahlt','Bestellung speichern','Geliefert','offen ','bezahlt','Als geliefert markieren','Keine Bestellungen. Speichere oben die erste.','Monatliches Abo','Name des Abos','Preis','Jeden Monat','Jede Woche','Abo hinzufügen','Nächstes: ','pro Monat','pro Woche','Verlängern und abrechnen','Keine Abos. Füge oben das erste hinzu.','Erhaltener Betrag','Einziehen','WhatsApp-Erinnerung senden','Keine Schulden. Offene Beträge aus Bestellungen erscheinen hier.','Diesen Monat erhalten','Alle Zahlungsarten','Erwartete Monatsabos','Nach Zahlungsart',' (per OM abheben)','Letzte Zahlungen','Keine Zahlungen erfasst. Nutze „Einziehen“ im Reiter Schulden.','Bargeld','Überweisung','Andere','Zahlungsart',' Abos',' Abo','Gelöschter Kunde','Sprache','Bereiche','Erhaltener Betrag von ','Hallo {n}, eine Erinnerung: Du schuldest noch {a}. Danke!'],
+ar:['متجري','للتحصيل','للتسليم','للتجديد','العملاء','الطلبات','الاشتراكات','الديون','الصندوق','تُحفظ البيانات في هذا المتصفح على هذا الجهاز.','اسم العميل','الهاتف مع رمز الدولة (مثال 237650000000)','إضافة عميل','لا يوجد هاتف','مسدّد','لا يوجد عملاء بعد. أضف الأول أعلاه.','حذف','تأكيد؟','أضف عميلاً أولاً من تبويب العملاء.','المنتج أو الخدمة','المبلغ','المدفوع مسبقاً','حفظ الطلب','تم التسليم','المتبقي ','مدفوع','تحديد كمسلَّم','لا توجد طلبات. احفظ الأول أعلاه.','اشتراك شهري','اسم الاشتراك','السعر','كل شهر','كل أسبوع','إضافة اشتراك','التالي: ','في الشهر','في الأسبوع','تجديد وإصدار فاتورة','لا توجد اشتراكات. أضف الأول أعلاه.','المبلغ المستلم','تحصيل','إرسال تذكير عبر واتساب','لا توجد ديون. تظهر هنا المبالغ المتبقية من الطلبات.','المستلم هذا الشهر','جميع طرق الدفع','الاشتراكات الشهرية المتوقعة','حسب طريقة الدفع',' (للسحب عبر OM)','آخر المدفوعات','لا توجد مدفوعات مسجلة. استخدم «تحصيل» في تبويب الديون.','نقداً','تحويل بنكي','أخرى','طريقة الدفع',' اشتراكات',' اشتراك','عميل محذوف','اللغة','الأقسام','المبلغ المستلم من ','مرحباً {n}، تذكير: ما زال عليك {a}. شكراً!'],
+sw:['Duka langu','Za kukusanya','Za kuwasilisha','Za kusasisha','Wateja','Oda','Usajili','Madeni','Sanduku','Data inahifadhiwa kwenye kivinjari hiki, kwenye kifaa hiki.','Jina la mteja','Simu na msimbo wa nchi (mf. 237650000000)','Ongeza mteja','Hakuna simu','Amelipa','Bado hakuna wateja. Ongeza wa kwanza hapo juu.','Futa','Thibitisha?','Kwanza ongeza mteja kwenye kichupo cha Wateja.','Bidhaa au huduma','Kiasi','Tayari imelipwa','Hifadhi oda','Imewasilishwa','imebaki ','imelipwa','Weka kuwa imewasilishwa','Hakuna oda. Hifadhi ya kwanza hapo juu.','Usajili wa kila mwezi','Jina la usajili','Bei','Kila mwezi','Kila wiki','Ongeza usajili','Ijayo: ','kwa mwezi','kwa wiki','Sasisha na utoe ankara','Hakuna usajili. Ongeza wa kwanza hapo juu.','Kiasi kilichopokelewa','Kusanya','Tuma ukumbusho wa WhatsApp','Hakuna madeni. Salio zisizolipwa za oda zinaonekana hapa.','Kilichopokelewa mwezi huu','Njia zote za malipo','Usajili wa kila mwezi unaotarajiwa','Kwa njia ya malipo',' (toa kupitia OM)','Malipo ya hivi karibuni','Hakuna malipo yaliyorekodiwa. Tumia «Kusanya» kwenye kichupo cha Madeni.','Pesa taslimu','Uhamisho wa benki','Nyingine','Njia ya malipo',' usajili',' usajili','Mteja aliyefutwa','Lugha','Sehemu','Kiasi kilichopokelewa kutoka kwa ','Habari {n}, ukumbusho: bado unadaiwa {a}. Asante!'],
+zh:['我的店铺','待收款','待送达','待续订','客户','订单','订阅','欠款','收银','数据保存在此设备的此浏览器中。','客户姓名','电话（含区号，如 237650000000）','添加客户','无电话','已结清','还没有客户。请在上方添加第一位。','删除','确认？','请先在“客户”标签页添加客户。','商品或服务','金额','已付','保存订单','已送达','尚欠 ','已付清','标记为已送达','暂无订单。请在上方保存第一个。','每月订阅','订阅名称','价格','每月','每周','添加订阅','下次：','每月','每周','续订并开单','暂无订阅。请在上方添加第一个。','收到金额','收款','发送 WhatsApp 提醒','暂无欠款。订单的未付余额会显示在这里。','本月已收','所有付款方式','预计每月订阅收入','按付款方式','（通过 OM 提现）','最近付款','暂无付款记录。请在“欠款”标签页使用“收款”。','现金','转账','其他','付款方式','个订阅','个订阅','已删除的客户','语言','栏目','收到金额，来自 ','你好 {n}，温馨提醒：你还欠 {a}。谢谢！']};
+P.push('Rechercher un client','Envoyer le reçu','Reçu de paiement : {a} reçus le {d}. Merci {n} !','Dette depuis ',' jours','Montant retiré','Enregistrer le retrait','Reste à retirer par OM');
+L.en.push('Search a client','Send receipt','Payment receipt: {a} received on {d}. Thank you {n}!','Owed for ',' days','Amount withdrawn','Save withdrawal','Left to withdraw via OM');
+L.es.push('Buscar un cliente','Enviar recibo','Recibo de pago: {a} recibidos el {d}. ¡Gracias {n}!','Deuda desde hace ',' días','Importe retirado','Guardar retiro','Pendiente de retirar por OM');
+L.pt.push('Procurar um cliente','Enviar recibo','Recibo de pagamento: {a} recebidos em {d}. Obrigado {n}!','Dívida há ',' dias','Valor levantado','Guardar levantamento','Falta levantar por OM');
+L.de.push('Kunden suchen','Beleg senden','Zahlungsbeleg: {a} am {d} erhalten. Danke {n}!','Offen seit ',' Tagen','Abgehobener Betrag','Abhebung speichern','Noch per OM abzuheben');
+L.ar.push('ابحث عن عميل','إرسال الإيصال','إيصال دفع: تم استلام {a} بتاريخ {d}. شكراً {n}!','دَين منذ ',' يوماً','المبلغ المسحوب','حفظ السحب','المتبقي للسحب عبر OM');
+L.sw.push('Tafuta mteja','Tuma risiti','Risiti ya malipo: {a} zimepokelewa tarehe {d}. Asante {n}!','Deni kwa siku ','','Kiasi kilichotolewa','Hifadhi uondoaji','Bado kutoa kupitia OM');
+L.zh.push('搜索客户','发送收据','付款收据：于 {d} 收到 {a}。谢谢 {n}！','欠款已 ',' 天','已提现金额','保存提现','待通过 OM 提现');
+const ORDER=P.map((_,i)=>i).sort((a,b)=>P[b].length-P[a].length);
+const tr=s=>{const m=L[lang];if(!m)return s;for(const i of ORDER)if(s.includes(P[i]))s=s.split(P[i]).join(m[i]);return s};
+const langSel=document.getElementById('lang');
+langSel.innerHTML=NAMES.map(n=>'<option value="'+n[0]+'">'+n[1]+'</option>').join('');
+langSel.addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem(LK,lang)}catch(x){}render()});
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';langSel.value=lang;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(n.parentNode.tagName==='SCRIPT')continue;if(n.__fr===undefined)n.__fr=n.nodeValue;n.nodeValue=tr(n.__fr)}
+  document.querySelectorAll('[placeholder],[aria-label],input[value]').forEach(el=>{el.__a=el.__a||{};['placeholder','aria-label','value'].forEach(a=>{if(!el.hasAttribute(a)||(a==='value'&&el.tagName!=='INPUT'))return;if(el.__a[a]===undefined)el.__a[a]=el.getAttribute(a);el.setAttribute(a,tr(el.__a[a]))})});
+  document.title=tr('Mon commerce');
+}
+function render(){
+  const total=S.clients.reduce((a,c)=>a+owed(c.id),0);
+  const toDeliver=S.orders.filter(o=>o.status!=="livree").length;
+  const due=S.subs.filter(s=>s.next<=today()).length;
+  document.getElementById("stats").innerHTML=`<div class="d"><b>${fmt(total)}</b><span>À encaisser</span></div><div><b>${toDeliver}</b><span>À livrer</span></div><div><b>${due}</b><span>À renouveler</span></div>`;
+  document.getElementById("tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" aria-current="${t[0]===tab}">${t[1]}</button>`).join("");
+  document.getElementById("view").innerHTML=V[tab]();applyLang();
+}
+function go(t){tab=t;location.hash=t;render()}
+function addPeriod(d,f){const x=new Date(d+"T12:00:00");f==="mois"?x.setMonth(x.getMonth()+1):x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");if(t)return go(t.dataset.tab);
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const id=b.dataset.id,a=b.dataset.act;
+  if(a==="del"){
+    if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Confirmer ?";return}
+    const k=b.dataset.k;
+    if(k==="client"){S.clients=S.clients.filter(x=>x.id!==id);S.orders=S.orders.filter(x=>x.cid!==id);S.subs=S.subs.filter(x=>x.cid!==id)}
+    if(k==="order")S.orders=S.orders.filter(x=>x.id!==id);
+    if(k==="sub")S.subs=S.subs.filter(x=>x.id!==id);
+  }
+  if(a==="deliver"){const o=S.orders.find(x=>x.id===id);if(o)o.status="livree"}
+  if(a==="renew"){const s=S.subs.find(x=>x.id===id);if(s){S.orders.push({id:uid(),cid:s.cid,item:s.name+" (abonnement)",amount:s.price,paid:0,status:"attente",date:today(),t:Date.now()});s.next=addPeriod(s.next>today()?s.next:today(),s.freq)}}
+  if(a==="pay"){
+    const v=parseFloat(b.closest("li").querySelector("input").value);
+    if(!(v>0))return;
+    let left=v;
+    S.orders.filter(o=>o.cid===id).sort((x,y)=>x.t-y.t).forEach(o=>{const take=Math.min(left,o.amount-o.paid);if(take>0){o.paid+=take;left-=take}});
+    if(v-left>0)S.pays.push({id:uid(),cid:id,amt:v-left,method:b.closest("li").querySelector("select").value,date:today(),t:Date.now()});
+  }
+  save();render();
+});
+document.addEventListener("submit",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  if(f==="client")S.clients.push({id:uid(),name:d.name.trim(),phone:(d.phone||"").trim()});
+  if(f==="order"){const p=Math.min(+d.paid||0,+d.amount);S.orders.push({id:uid(),cid:d.cid,item:d.item.trim(),amount:+d.amount,paid:p,status:"attente",date:today(),t:Date.now()});if(p>0)S.pays.push({id:uid(),cid:d.cid,amt:p,method:d.method,date:today(),t:Date.now()})}
+  if(f==="wd")S.wd.push({id:uid(),amt:+d.amt,date:today()});
+  if(f==="sub")S.subs.push({id:uid(),cid:d.cid,name:d.name.trim(),price:+d.price,freq:d.freq,next:d.next});
+  save();render();
+});
+let q="";
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.toLowerCase();render();const el=document.getElementById("q");el.focus();el.setSelectionRange(el.value.length,el.value.length)}});
+const receipt=p=>{const c=S.clients.find(x=>x.id===p.cid);const ph=((c&&c.phone)||"").replace(/\D/g,"");if(!ph)return"";const m=encodeURIComponent(tr(P[63]).replace("{a}",fmt(p.amt)).replace("{n}",c.name).replace("{d}",p.date));return `<a href="https://wa.me/${ph}?text=${m}" target="_blank" rel="noopener">Envoyer le reçu</a>`};
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(V[h]&&h!==tab){tab=h;render()}});
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+</body>
+</html>
